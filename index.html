@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeBot - Paper Trading Dashboard</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#06080f;--s1:#111827;--s2:#1a2236;--bd:#1f2937;--bd2:#374151;--t:#e5e7eb;--t2:#9ca3af;--t3:#6b7280;--bl:#3b82f6;--bl2:#60a5fa;--pu:#8b5cf6;--gn:#10b981;--gn2:#34d399;--rd:#ef4444;--rd2:#f87171;--yl:#f59e0b;--or:#f97316}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+
+        .hdr{background:linear-gradient(180deg,#111827,#06080f);border-bottom:1px solid var(--bd);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+        .hdr-l{display:flex;align-items:center;gap:14px}
+        .logo{width:34px;height:34px;background:linear-gradient(135deg,var(--bl),var(--pu));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff}
+        .hdr h1{font-size:19px;font-weight:700}
+        .badge{background:rgba(59,130,246,.12);color:var(--bl2);padding:4px 12px;border-radius:16px;font-size:11px;font-weight:700;letter-spacing:.8px;border:1px solid rgba(59,130,246,.2)}
+        .hdr-s{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--t2)}
+        .dot{width:8px;height:8px;border-radius:50%;background:var(--t3)}
+        .dot.on{background:var(--gn);box-shadow:0 0 8px rgba(16,185,129,.5);animation:bk 2s infinite}
+        .dot.off{background:var(--rd)}
+        @keyframes bk{0%,100%{opacity:1}50%{opacity:.35}}
+
+        .wrap{max-width:1240px;margin:0 auto;padding:24px 20px}
+        .warn{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:10px;padding:12px 18px;margin-bottom:24px;font-size:13px;color:var(--yl);display:flex;align-items:center;gap:9px}
+        .warn svg{flex-shrink:0}
+
+        .vw{display:none}.vw.on{display:block}
+
+        /* SETUP */
+        .hero{text-align:center;padding:40px 0 30px}
+        .hero h2{font-size:30px;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,var(--bl2),var(--pu));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .hero p{color:var(--t2);font-size:15px;max-width:480px;margin:0 auto}
+
+        .card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:32px;max-width:600px;margin:0 auto 28px}
+        .card h3{font-size:17px;margin-bottom:5px}
+        .card .sub{color:var(--t3);font-size:13px;margin-bottom:22px}
+        .card a{color:var(--bl2)}
+
+        .fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+        .fd{display:flex;flex-direction:column;gap:5px}
+        .fd label{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px}
+        .fd input,.fd select{background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:12px 14px;color:var(--t);font-size:14px;width:100%}
+        .fd input:focus,.fd select:focus{outline:none;border-color:var(--bl)}
+        .fd input::placeholder{color:var(--t3)}
+
+        .ropt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+        .ro{background:var(--bg);border:2px solid var(--bd);border-radius:12px;padding:18px 14px;cursor:pointer;transition:all .2s;text-align:center}
+        .ro:hover{border-color:var(--bd2);background:var(--s2)}
+        .ro.sel.lo{border-color:var(--gn);background:rgba(16,185,129,.05)}
+        .ro.sel.md{border-color:var(--bl);background:rgba(59,130,246,.05)}
+        .ro.sel.hi{border-color:var(--or);background:rgba(249,115,22,.05)}
+        .ro .ri{font-size:26px;margin-bottom:6px}
+        .ro .rn{font-weight:700;font-size:14px;margin-bottom:3px}
+        .ro .rd{font-size:11px;color:var(--t3);line-height:1.4}
+        .ro .rx{font-size:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);color:var(--t2);text-align:left;line-height:1.6}
+
+        .sl-c{margin-bottom:22px}
+        .sl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .sl-h label{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px}
+        .sl-h span{font-size:14px;font-weight:700;color:var(--bl2)}
+        input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:var(--bd);outline:none}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--bl);cursor:pointer;box-shadow:0 0 8px rgba(59,130,246,.35)}
+
+        .btn{padding:13px 26px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+        .bp{background:linear-gradient(135deg,var(--bl),var(--pu));color:#fff;width:100%;justify-content:center}
+        .bp:hover{box-shadow:0 4px 18px rgba(59,130,246,.3);transform:translateY(-1px)}
+        .bs{background:var(--s2);color:var(--t);border:1px solid var(--bd)}
+        .bd{background:rgba(239,68,68,.1);color:var(--rd2);border:1px solid rgba(239,68,68,.18)}
+        .bd:hover{background:rgba(239,68,68,.18)}
+        .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+        .br{display:flex;gap:10px;margin-top:6px}.br .btn{flex:1;justify-content:center}
+
+        .amt{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:18px;margin-bottom:18px;text-align:center}
+        .amt .al{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+        .amt .av{font-size:34px;font-weight:800;color:var(--bl2)}
+
+        .rp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+        .tg{background:var(--s2);border:1px solid var(--bd);padding:5px 12px;border-radius:7px;font-size:12px;color:var(--t3)}
+        .tg b{color:var(--t);font-weight:600}
+
+        /* DASHBOARD */
+        .cb{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+
+        .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+        .st{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px}
+        .st .sl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+        .st .sv{font-size:26px;font-weight:800;margin-top:3px}
+        .st .ss{font-size:11px;color:var(--t3);margin-top:2px}
+        .grn{color:var(--gn2)}.red{color:var(--rd2)}
+
+        .pg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+        .pn{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px;overflow:hidden}
+        .pn.fl{grid-column:1/-1}
+        .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .ph h3{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--t2)}
+        .ph .ct{font-size:10px;color:var(--t3);background:var(--bg);padding:2px 9px;border-radius:8px}
+
+        table{width:100%;border-collapse:collapse}
+        th{text-align:left;font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;padding:7px 10px;border-bottom:1px solid var(--bd)}
+        td{padding:9px 10px;font-size:13px;border-bottom:1px solid rgba(31,41,55,.4)}
+        tr:last-child td{border-bottom:none}
+        .tb{color:var(--gn2);font-weight:700}.ts{color:var(--rd2);font-weight:700}.tw{color:var(--t3)}
+        .es{text-align:center;padding:28px;color:var(--t3);font-size:13px}
+
+        .lb{background:var(--bg);border-radius:9px;padding:12px;max-height:320px;overflow-y:auto;font-family:'JetBrains Mono','Fira Code','SF Mono',monospace;font-size:11px;line-height:2}
+        .lb::-webkit-scrollbar{width:5px}.lb::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+        .ll{display:flex;gap:7px}
+        .lt{color:var(--t3);min-width:60px}
+        .lI{color:var(--bl2)}.lW{color:var(--yl)}.lE{color:var(--rd2)}.lT{color:var(--gn2);font-weight:600}
+
+        .da{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+        .sp{width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spn .6s linear infinite;display:inline-block}
+        @keyframes spn{to{transform:rotate(360deg)}}
+
+        /* Error banner */
+        .cors-err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:16px 20px;margin-bottom:20px;display:none}
+        .cors-err h4{color:var(--rd2);font-size:14px;margin-bottom:6px}
+        .cors-err p{color:var(--t2);font-size:13px;line-height:1.6}
+        .cors-err code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px}
+
+        @media(max-width:768px){.fr,.sg,.pg,.ropt{grid-template-columns:1fr}.wrap{padding:14px}.card{padding:22px}}
+    </style>
+</head>
+<body>
+
+<div class="hdr">
+    <div class="hdr-l">
+        <div class="logo">T</div>
+        <h1>TradeBot</h1>
+        <span class="badge">PAPER TRADING</span>
+    </div>
+    <div class="hdr-s">
+        <div class="dot" id="sDot"></div>
+        <span id="sTxt">Non connesso</span>
+    </div>
+</div>
+
+<div class="wrap">
+    <div class="warn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 9v4m0 4h.01M12 3L2 21h20L12 3z"/></svg>
+        Questo bot opera in <b>&nbsp;Paper Trading&nbsp;</b> (soldi finti). Non e' un consiglio finanziario.
+    </div>
+
+    <div id="corsErr" class="cors-err">
+        <h4>Errore di connessione (CORS)</h4>
+        <p>Il browser blocca le chiamate ad Alpaca da questa pagina. Per risolvere, usa la versione con server locale:<br>
+        1. Scarica <code>app.py</code> e <code>AVVIA_BOT.bat</code><br>
+        2. Doppio clic su <code>AVVIA_BOT.bat</code><br>
+        3. Si apre automaticamente su <code>localhost:5000</code></p>
+    </div>
+
+    <!-- ===== SETUP ===== -->
+    <div id="vSetup" class="vw on">
+        <div class="hero">
+            <h2>Configura il tuo Bot</h2>
+            <p>Inserisci le credenziali Alpaca, scegli cifra e rischio. Il bot fa tutto il resto.</p>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="card" id="s1">
+            <h3>1. Connetti Alpaca</h3>
+            <p class="sub">Crea un account gratuito su <a href="https://alpaca.markets" target="_blank">alpaca.markets</a>, vai su Paper Trading &gt; API Keys &gt; Generate.</p>
+            <div class="fr">
+                <div class="fd"><label>API Key</label><input type="text" id="iAK" placeholder="PK..." autocomplete="off"></div>
+                <div class="fd"><label>Secret Key</label><input type="password" id="iSK" placeholder="Secret key" autocomplete="off"></div>
+            </div>
+            <button class="btn bp" onclick="testConn()">Verifica Connessione</button>
+            <p id="cRes" style="text-align:center;margin-top:12px;font-size:13px"></p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="card" id="s2" style="display:none">
+            <h3>2. Investimento e Rischio</h3>
+            <p class="sub">Scegli quanto investire e il profilo di rischio.</p>
+            <div class="sl-c">
+                <div class="sl-h"><label>Cifra da investire</label><span id="amLbl">$10,000</span></div>
+                <input type="range" id="amSl" min="500" max="100000" step="500" value="10000" oninput="updAmt(this.value)">
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-top:3px"><span>$500</span><span>$100,000</span></div>
+            </div>
+            <label style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:10px">Profilo di Rischio</label>
+            <div class="ropt">
+                <div class="ro lo" onclick="pickR('basso',this)">
+                    <div class="ri">&#x1f6e1;&#xfe0f;</div>
+                    <div class="rn">Conservativo</div>
+                    <div class="rd">ETF diversificati, lento e stabile</div>
+                    <div class="rx"><b>Titoli:</b> SPY, VOO, VTI<br><b>SL:</b> 2% &middot; <b>TP:</b> 4%<br><b>Max pos:</b> 2</div>
+                </div>
+                <div class="ro md sel" onclick="pickR('medio',this)">
+                    <div class="ri">&#x2696;&#xfe0f;</div>
+                    <div class="rn">Bilanciato</div>
+                    <div class="rd">Big tech + ETF</div>
+                    <div class="rx"><b>Titoli:</b> AAPL, MSFT, GOOGL, AMZN, SPY<br><b>SL:</b> 3% &middot; <b>TP:</b> 6%<br><b>Max pos:</b> 3</div>
+                </div>
+                <div class="ro hi" onclick="pickR('alto',this)">
+                    <div class="ri">&#x1f525;</div>
+                    <div class="rn">Aggressivo</div>
+                    <div class="rd">Titoli volatili, alto rendimento</div>
+                    <div class="rx"><b>Titoli:</b> TSLA, NVDA, AMD, META, NFLX<br><b>SL:</b> 5% &middot; <b>TP:</b> 10%<br><b>Max pos:</b> 4</div>
+                </div>
+            </div>
+            <div class="br">
+                <button class="btn bs" onclick="goS(1)">Indietro</button>
+                <button class="btn bp" onclick="goS(3)">Avanti</button>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="card" id="s3" style="display:none">
+            <h3>3. Riepilogo</h3>
+            <p class="sub">Controlla tutto e avvia.</p>
+            <div class="amt"><div class="al">Investimento</div><div class="av" id="rvAmt">$10,000</div></div>
+            <div class="rp" id="rvP"></div>
+            <div class="br">
+                <button class="btn bs" onclick="goS(2)">Indietro</button>
+                <button class="btn bp" id="bLaunch" onclick="launch()">Avvia il Bot</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="vDash" class="vw">
+        <div class="cb" id="cBar"></div>
+        <div class="sg">
+            <div class="st"><div class="sl">Capitale</div><div class="sv" id="dEq">-</div></div>
+            <div class="st"><div class="sl">Cash</div><div class="sv" id="dCa">-</div></div>
+            <div class="st"><div class="sl">P/L Oggi</div><div class="sv" id="dPL">-</div></div>
+            <div class="st"><div class="sl">Operazioni</div><div class="sv" id="dTr">0</div><div class="ss" id="dTrS"></div></div>
+        </div>
+        <div class="pg">
+            <div class="pn">
+                <div class="ph"><h3>Posizioni Aperte</h3><span class="ct" id="pCt">0</span></div>
+                <div id="pCon"><div class="es">Nessuna posizione aperta</div></div>
+            </div>
+            <div class="pn">
+                <div class="ph"><h3>Segnali</h3><span class="ct" id="sT">-</span></div>
+                <div id="sCon"><div class="es">In attesa dell'analisi...</div></div>
+            </div>
+        </div>
+        <div class="pn fl">
+            <div class="ph"><h3>Log</h3><button class="btn bs" style="padding:3px 10px;font-size:10px" onclick="clrLog()">Pulisci</button></div>
+            <div class="lb" id="lB"></div>
+        </div>
+        <div class="da">
+            <button class="btn bs" onclick="runNow()">Analizza Ora</button>
+            <button class="btn bd" onclick="stop()">Ferma il Bot</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const S={ak:'',sk:'',base:'https://paper-api.alpaca.markets',amt:10000,risk:'medio',on:false,logs:[],tr:0,bu:0,se:0,iv:null};
+const P={
+    basso:{sym:['SPY','VOO','VTI'],sF:20,sL:50,rP:1,sl:2,tp:4,mx:2,nm:'Conservativo'},
+    medio:{sym:['AAPL','MSFT','GOOGL','AMZN','SPY'],sF:10,sL:30,rP:2,sl:3,tp:6,mx:3,nm:'Bilanciato'},
+    alto:{sym:['TSLA','NVDA','AMD','META','NFLX'],sF:5,sL:20,rP:3.5,sl:5,tp:10,mx:4,nm:'Aggressivo'}
+};
+
+async function aFetch(path,opts={}){
+    const h={'APCA-API-KEY-ID':S.ak,'APCA-API-SECRET-KEY':S.sk,'Content-Type':'application/json',...(opts.headers||{})};
+    const r=await fetch(S.base+path,{...opts,headers:h});
+    if(!r.ok){const t=await r.text();throw new Error(r.status+': '+t)}
+    return r.status===204?null:r.json();
+}
+async function dFetch(path){
+    const h={'APCA-API-KEY-ID':S.ak,'APCA-API-SECRET-KEY':S.sk};
+    const r=await fetch('https://data.alpaca.markets'+path,{headers:h});
+    if(!r.ok)throw new Error('Data '+r.status);return r.json();
+}
+
+function updAmt(v){S.amt=+v;$('amLbl').textContent='$'+(+v).toLocaleString('en')}
+function pickR(l,el){S.risk=l;document.querySelectorAll('.ro').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')}
+function goS(n){['s1','s2','s3'].forEach(i=>$(i).style.display='none');$('s'+n).style.display='block';if(n===3)buildRv()}
+function $(id){return document.getElementById(id)}
+
+async function testConn(){
+    S.ak=$('iAK').value.trim();S.sk=$('iSK').value.trim();
+    const r=$('cRes');
+    if(!S.ak||!S.sk){r.innerHTML='<span style="color:var(--rd2)">Inserisci entrambe le chiavi</span>';return}
+    r.innerHTML='<span class="sp"></span> Connessione...';
+    try{
+        const a=await aFetch('/v2/account');
+        r.innerHTML='<span style="color:var(--gn2)">Connesso! Capitale: $'+parseFloat(a.equity).toLocaleString('en',{minimumFractionDigits:2})+'</span>';
+        setTimeout(()=>goS(2),700);
+    }catch(e){
+        if(e.message.includes('Failed to fetch')||e.message.includes('NetworkError')){
+            $('corsErr').style.display='block';
+            r.innerHTML='<span style="color:var(--rd2)">Errore CORS - vedi messaggio sopra</span>';
+        }else{
+            r.innerHTML='<span style="color:var(--rd2)">Errore: '+e.message+'</span>';
+        }
+    }
+}
+
+function buildRv(){
+    const p=P[S.risk];
+    $('rvAmt').textContent='$'+S.amt.toLocaleString('en');
+    $('rvP').innerHTML=[['Profilo',p.nm],['Titoli',p.sym.join(', ')],['SMA',p.sF+'/'+p.sL],['Stop Loss',p.sl+'%'],['Take Profit',p.tp+'%'],['Rischio/trade',p.rP+'%'],['Max posizioni',p.mx]].map(([k,v])=>'<div class="tg"><b>'+v+'</b> '+k+'</div>').join('');
+}
+
+function log(m,l='INFO'){
+    const t=new Date().toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    S.logs.push({t,l,m});if(S.logs.length>200)S.logs=S.logs.slice(-200);rLog();
+}
+function rLog(){const b=$('lB');if(!b)return;b.innerHTML=S.logs.map(l=>'<div class="ll"><span class="lt">'+l.t+'</span><span class="l'+l.l+'">['+l.l+']</span> '+l.m+'</div>').join('');b.scrollTop=b.scrollHeight}
+function clrLog(){S.logs=[];rLog()}
+
+function sma(c,p){if(c.length<p)return null;const s=c.slice(-p);return s.reduce((a,b)=>a+b,0)/p}
+function rsi(c,p=14){if(c.length<p+1)return null;let g=0,l=0;for(let i=c.length-p;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}if(l===0)return 100;return 100-100/(1+g/p/(l/p))}
+
+async function getBars(sym){
+    const e=new Date(),s=new Date(e);s.setDate(s.getDate()-90);
+    const d=await dFetch('/v2/stocks/'+sym+'/bars?timeframe=1Day&start='+s.toISOString().split('T')[0]+'&end='+e.toISOString().split('T')[0]+'&limit=90&feed=iex');
+    return(d.bars||[]).map(b=>({c:b.c,h:b.h,l:b.l,o:b.o,v:b.v,t:b.t}));
+}
+
+async function analyze(sym){
+    const p=P[S.risk];
+    try{
+        const bars=await getBars(sym);
+        if(bars.length<p.sL+1)return{sym,sig:'ATTENDI',pr:bars.length?bars[bars.length-1].c:0};
+        const cl=bars.map(b=>b.c),pr=cl[cl.length-1];
+        const sf=sma(cl,p.sF),sl=sma(cl,p.sL),r=rsi(cl);
+        const pc=cl.slice(0,-1),psf=sma(pc,p.sF),psl=sma(pc,p.sL);
+        let sig='ATTENDI';
+        if(psf!==null&&psl!==null){
+            if(psf<=psl&&sf>sl&&r<70)sig='COMPRA';
+            else if((psf>=psl&&sf<sl)||r>80)sig='VENDI';
+        }
+        return{sym,sig,pr:pr.toFixed(2),sf:sf?.toFixed(2),sl:sl?.toFixed(2),r:r?.toFixed(1)};
+    }catch(e){log('Errore dati '+sym+': '+e.message,'ERROR');return{sym,sig:'ATTENDI',pr:0,err:true}}
+}
+
+async function order(sym,qty,side){
+    try{
+        await aFetch('/v2/orders',{method:'POST',body:JSON.stringify({symbol:sym,qty:''+qty,side,type:'market',time_in_force:'day'})});
+        log((side==='buy'?'ACQUISTO':'VENDITA')+' '+sym+': '+qty+' azioni','TRADE');S.tr++;side==='buy'?S.bu++:S.se++;return true;
+    }catch(e){log('Errore ordine '+side+' '+sym+': '+e.message,'ERROR');return false}
+}
+
+async function getPos(){try{return await aFetch('/v2/positions')}catch{return[]}}
+async function getAcc(){return aFetch('/v2/account')}
+
+async function chkSLTP(){
+    const p=P[S.risk],pos=await getPos();
+    for(const ps of pos){
+        const pl=parseFloat(ps.unrealized_plpc)*100;
+        if(pl<=-p.sl){log('STOP LOSS '+ps.symbol+': '+pl.toFixed(1)+'%','WARN');await order(ps.symbol,parseInt(ps.qty),'sell')}
+        else if(pl>=p.tp){log('TAKE PROFIT '+ps.symbol+': +'+pl.toFixed(1)+'%','INFO');await order(ps.symbol,parseInt(ps.qty),'sell')}
+    }
+}
+
+async function cycle(){
+    if(!S.on)return;const p=P[S.risk];log('Analisi in corso...');
+    try{const ck=await aFetch('/v2/clock');if(!ck.is_open){log('Mercato chiuso.','WARN');await updDash();return}}catch(e){log('Errore: '+e.message,'ERROR');return}
+    await chkSLTP();const sigs=[];
+    for(const sym of p.sym){
+        const r=await analyze(sym);sigs.push(r);
+        log('  '+sym+': '+r.sig+' ($'+r.pr+', RSI='+(r.r||'?')+')');
+        if(r.sig==='COMPRA'){
+            const pos=await getPos();
+            if(pos.length>=p.mx){log('  Max posizioni, salto '+sym);continue}
+            if(pos.find(x=>x.symbol===sym)){log('  Gia\' in posizione su '+sym);continue}
+            const ac=await getAcc(),mx=parseFloat(ac.equity)*(p.rP/100),q=Math.floor(mx/parseFloat(r.pr));
+            if(q>0)await order(sym,q,'buy');
+        }else if(r.sig==='VENDI'){
+            const pos=await getPos(),ps=pos.find(x=>x.symbol===sym);
+            if(ps)await order(sym,parseInt(ps.qty),'sell');
+        }
+    }
+    rSigs(sigs);await updDash();
+}
+
+async function updDash(){
+    try{
+        const a=await getAcc(),eq=parseFloat(a.equity),ca=parseFloat(a.cash),pl=eq-parseFloat(a.last_equity);
+        $('dEq').textContent='$'+eq.toLocaleString('en',{minimumFractionDigits:2});
+        $('dCa').textContent='$'+ca.toLocaleString('en',{minimumFractionDigits:2});
+        const pe=$('dPL');pe.textContent=(pl>=0?'+':'')+' $'+Math.abs(pl).toLocaleString('en',{minimumFractionDigits:2});
+        pe.className='sv '+(pl>=0?'grn':'red');
+        $('dTr').textContent=S.tr;$('dTrS').textContent=S.bu+' acquisti, '+S.se+' vendite';
+        const pos=await getPos();$('pCt').textContent=pos.length;
+        $('pCon').innerHTML=pos.length===0?'<div class="es">Nessuna posizione aperta</div>':
+            '<table><thead><tr><th>Simbolo</th><th>Qty</th><th>Entrata</th><th>P/L</th></tr></thead><tbody>'+pos.map(p=>{
+                const pl=parseFloat(p.unrealized_pl),pp=(parseFloat(p.unrealized_plpc)*100).toFixed(1);
+                return'<tr><td><b>'+p.symbol+'</b></td><td>'+p.qty+'</td><td>$'+parseFloat(p.avg_entry_price).toFixed(2)+'</td><td class="'+(pl>=0?'tb':'ts')+'">'+(pl>=0?'+':'')+'$'+pl.toFixed(2)+' ('+pp+'%)</td></tr>';
+            }).join('')+'</tbody></table>';
+    }catch(e){log('Errore dashboard: '+e.message,'ERROR')}
+}
+
+function rSigs(sigs){
+    $('sT').textContent=new Date().toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'});
+    if(!sigs.length)return;
+    $('sCon').innerHTML='<table><thead><tr><th>Simbolo</th><th>Prezzo</th><th>RSI</th><th>Segnale</th></tr></thead><tbody>'+
+        sigs.map(s=>'<tr><td><b>'+s.sym+'</b></td><td>$'+s.pr+'</td><td>'+(s.r||'-')+'</td><td class="'+(s.sig==='COMPRA'?'tb':s.sig==='VENDI'?'ts':'tw')+'">'+s.sig+'</td></tr>').join('')+'</tbody></table>';
+}
+
+async function launch(){
+    const b=$('bLaunch');b.disabled=true;b.innerHTML='<span class="sp"></span> Avvio...';
+    S.on=true;S.tr=0;S.bu=0;S.se=0;S.logs=[];
+    $('vSetup').classList.remove('on');$('vDash').classList.add('on');
+    $('sDot').className='dot on';$('sTxt').textContent='Bot attivo';
+    const p=P[S.risk];
+    $('cBar').innerHTML=[['Profilo: <b>'+p.nm+'</b>'],['Titoli: <b>'+p.sym.join(', ')+'</b>'],['SMA: <b>'+p.sF+'/'+p.sL+'</b>'],['SL: <b>'+p.sl+'%</b>'],['TP: <b>'+p.tp+'%</b>'],['Rischio: <b>'+p.rP+'%/trade</b>']].map(h=>'<div class="tg">'+h+'</div>').join('');
+    log('Bot avviato!');log('Profilo: '+p.nm+' | '+p.sym.join(', '));
+    await cycle();S.iv=setInterval(()=>cycle(),60000);
+}
+
+function stop(){S.on=false;clearInterval(S.iv);$('sDot').className='dot off';$('sTxt').textContent='Fermato';log('Bot fermato.','WARN')}
+async function runNow(){if(!S.on){log('Bot non attivo.','WARN');return}await cycle()}
+</script>
+</body>
+</html>
